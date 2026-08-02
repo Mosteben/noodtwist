@@ -1,0 +1,19 @@
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.card-glow {
+  transition: box-shadow 0.4s ease, transform 0.3s ease;
+}
+.card-glow:hover {
+  box-shadow: 0 0 40px -8px rgba(250, 204, 21, 0.25);
+}
+
+.timer-ring {
+  transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+}
