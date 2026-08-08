@@ -12,6 +12,7 @@ import Catch from '../games/Catch/Catch.jsx'
 import DontLaugh from '../games/DontLaugh/DontLaugh.jsx'
 import QuickDraw from '../games/QuickDraw/QuickDraw.jsx'
 import SuddenDeath from '../games/SuddenDeath/SuddenDeath.jsx'
+import SnakeDuel from '../games/SnakeDuel/SnakeDuel.jsx'
 
 // Registry mapping gameId -> component. Add new games here once their
 // metadata is registered in games/index.js.
@@ -24,6 +25,7 @@ const gameComponents = {
   'dont-laugh': DontLaugh,
   'quick-draw': QuickDraw,
   'sudden-death': SuddenDeath,
+  'snake-duel': SnakeDuel,
 }
 
 export default function GamePlay() {

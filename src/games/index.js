@@ -82,6 +82,16 @@ export const gamesList = [
     color: '#FACC15',
     intense: true,
   },
+  {
+    id: 'snake-duel',
+    title: 'Snake Duel',
+    tagline: 'ثعبانين، خط واحد، أول واحد يخبط يخرج.',
+    icon: '🐍',
+    players: 2,
+    duration: '~30 ثانية',
+    color: '#4ADE80',
+    intense: true,
+  },
 ]
 
 export const gamesById = Object.fromEntries(gamesList.map((g) => [g.id, g]))

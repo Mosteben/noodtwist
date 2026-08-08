@@ -1,0 +1,356 @@
+From b97e8e51c0b284b3f2b66b197db54ec8fc266645 Mon Sep 17 00:00:00 2001
+From: Claude Assistant <assistant@local>
+Date: Sat, 8 Aug 2026 12:02:51 +0000
+Subject: [PATCH] Add Quick Draw: high-intensity best-of-3 duel game
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- New two-player duel game with a shorter, sharper hold time than
+  Reflex Battle and only 3 rounds (first to 2 wins) for a more
+  decisive, higher-tension feel per request for a more 'exciting'
+  game aimed at adults too
+- Loser gets a light, clean comedic forfeit line shown at the end
+  (no alcohol/explicit content — kept in the app's existing tone)
+- New 'Gunslinger' achievement for winning a Quick Draw match
+- Game cards can now show a 🔥 intense badge (games/index.js: intense: true)
+- No new dependencies
+---
+ src/components/games/GameCard.jsx |   5 +
+ src/games/QuickDraw/QuickDraw.jsx | 243 ++++++++++++++++++++++++++++++
+ src/games/index.js                |  10 ++
+ src/pages/GamePlay.jsx            |   2 +
+ src/utils/achievements.js         |  10 ++
+ 5 files changed, 270 insertions(+)
+ create mode 100644 src/games/QuickDraw/QuickDraw.jsx
+
+diff --git a/src/components/games/GameCard.jsx b/src/components/games/GameCard.jsx
+index 280c0d5..e9a3ef8 100644
+--- a/src/components/games/GameCard.jsx
++++ b/src/components/games/GameCard.jsx
+@@ -17,6 +17,11 @@ export default function GameCard({ game, index = 0, onPlay }) {
+       className="card-glow group flex flex-col items-start rounded-2xl border border-white/10 bg-card p-6 text-right transition-colors hover:border-accent/50"
+     >
+       <span className="mb-4 text-4xl">{game.icon}</span>
++      {game.intense && (
++        <span className="mb-2 inline-block rounded-full border border-red-500/40 bg-red-500/10 px-2.5 py-0.5 text-[10px] font-bold text-red-400">
++          🔥 حماسية
++        </span>
++      )}
+       <h3 className="mb-1 font-display text-lg font-bold text-white">{game.title}</h3>
+       <p className="mb-4 text-sm text-zinc-500">{game.tagline}</p>
+ 
+diff --git a/src/games/QuickDraw/QuickDraw.jsx b/src/games/QuickDraw/QuickDraw.jsx
+new file mode 100644
+index 0000000..1b48f1c
+--- /dev/null
++++ b/src/games/QuickDraw/QuickDraw.jsx
+@@ -0,0 +1,243 @@
++import { useCallback, useEffect, useRef, useState } from 'react'
++import { motion, AnimatePresence } from 'framer-motion'
++import GameHeader from '../../components/games/GameHeader.jsx'
++import PlayerPanel from '../../components/games/PlayerPanel.jsx'
++import GameResult from '../../components/games/GameResult.jsx'
++import { useStorage } from '../../hooks/useStorage.js'
++import { randomInt, pickRandom } from '../../utils/random.js'
++import { finishGameSession, XP_PER_WIN } from '../../utils/gameStats.js'
++import sounds from '../../utils/sounds.js'
++
++// Best of 3, sudden and decisive — the fastest, highest-tension duel in
++// NoodTwist. No fake signals, no draw-out — one shot, whoever's faster
++// wins the round. First to 2 wins takes the match.
++const WINS_NEEDED = 2
++
++// Light comedic forfeits for the loser. Kept clean/PG — no alcohol, no
++// explicit content — just a bit sharper and more "grown-up" in tone than
++// the rest of the app, per the request for a more intense game.
++const FORFEITS = [
++  'الخسران يقول "أنا أسطورة" بصوت عالي 3 مرات.',
++  'الخسران يمشي زي البطة لحد الحيطة ويرجع.',
++  'الخسران يقلد صوت جرس الباب لمدة 10 ثواني.',
++  'الخسران يسيب الفايز يختارله اسم مستعار لبكرة.',
++  'الخسران يعمل تسريحة شعر جديدة بإيده دلوقتي.',
++  'الخسران لازم يتكلم بالفصحى لحد اللعبة الجاية.',
++  'الخسران يقول جملة تهديد مضحكة زي فيلم أكشن رخيص.',
++]
++
++export default function QuickDraw({ playerNames, gameMeta }) {
++  const storageApi = useStorage()
++
++  const [round, setRound] = useState(1)
++  const [phase, setPhase] = useState('countdown') // countdown | wait | draw | result
++  const [countdown, setCountdown] = useState(3)
++  const [scores, setScores] = useState({ p1: 0, p2: 0 })
++  const [roundInfo, setRoundInfo] = useState(null)
++  const [finished, setFinished] = useState(false)
++  const [sessionResult, setSessionResult] = useState(null)
++  const [forfeitLine] = useState(() => pickRandom(FORFEITS))
++  const [startedAt] = useState(() => Date.now())
++
++  const drawTimeRef = useRef(null)
++  const resolvedRef = useRef(false)
++  const timeoutsRef = useRef([])
++  const matchOverRef = useRef(false)
++
++  const clearTimers = () => {
++    timeoutsRef.current.forEach((id) => clearTimeout(id))
++    timeoutsRef.current = []
++  }
++
++  const startRound = useCallback(() => {
++    clearTimers()
++    resolvedRef.current = false
++    setRoundInfo(null)
++    setCountdown(3)
++    setPhase('countdown')
++
++    let t = 0
++    ;[2, 1, 0].forEach((n) => {
++      t += 450
++      const id = setTimeout(() => {
++        if (n === 0) setPhase('wait')
++        else setCountdown(n)
++      }, t)
++      timeoutsRef.current.push(id)
++    })
++
++    // Shorter, sharper hold than Reflex Battle — this game is meant to feel
++    // faster and more nerve-wracking.
++    t += randomInt(900, 2400)
++    const drawId = setTimeout(() => {
++      setPhase('draw')
++      drawTimeRef.current = Date.now()
++      sounds.go()
++    }, t)
++    timeoutsRef.current.push(drawId)
++  }, [])
++
++  useEffect(() => {
++    if (matchOverRef.current) return
++    startRound()
++    return clearTimers
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [round])
++
++  const handleDraw = (player) => {
++    if (resolvedRef.current || finished) return
++
++    if (phase !== 'draw') {
++      // Drew too early — instant loss of the round.
++      resolvedRef.current = true
++      clearTimers()
++      const winner = player === 'p1' ? 'p2' : 'p1'
++      sounds.falseStart()
++      setPhase('result')
++      setRoundInfo({ winner, reactionMs: null, tooEarly: player })
++      setScores((s) => ({ ...s, [winner]: s[winner] + 1 }))
++      return
++    }
++
++    resolvedRef.current = true
++    const reactionMs = Date.now() - drawTimeRef.current
++    sounds.win()
++    setPhase('result')
++    setRoundInfo({ winner: player, reactionMs, tooEarly: null })
++    setScores((s) => ({ ...s, [player]: s[player] + 1 }))
++  }
++
++  useEffect(() => {
++    if (phase !== 'result') return undefined
++    const id = setTimeout(() => {
++      const someoneWon = scores.p1 >= WINS_NEEDED || scores.p2 >= WINS_NEEDED
++      if (someoneWon) {
++        matchOverRef.current = true
++        finishMatch()
++      } else {
++        setRound((r) => r + 1)
++      }
++    }, 1400)
++    return () => clearTimeout(id)
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [phase])
++
++  const finishMatch = () => {
++    setFinished(true)
++    const winner = scores.p1 >= WINS_NEEDED ? 'p1' : 'p2'
++    const durationMs = Date.now() - startedAt
++
++    const result = finishGameSession({
++      storageApi,
++      gameId: 'quick-draw',
++      durationMs,
++      patchEntry: (entry) => ({
++        ...entry,
++        played: entry.played + 1,
++        wins: { ...entry.wins, [winner]: entry.wins[winner] + 1 },
++      }),
++    })
++    setSessionResult({ winner, ...result })
++  }
++
++  const handlePlayAgain = () => {
++    setScores({ p1: 0, p2: 0 })
++    setRound(1)
++    setFinished(false)
++    setSessionResult(null)
++    matchOverRef.current = false
++  }
++
++  const winnerName = sessionResult?.winner ? playerNames[sessionResult.winner] : null
++  const loserKey = sessionResult?.winner === 'p1' ? 'p2' : 'p1'
++  const loserName = sessionResult?.winner ? playerNames[loserKey] : null
++
++  const centerLabel =
++    phase === 'countdown' ? countdown : phase === 'wait' ? '✋ استنى...' : phase === 'draw' ? '🔫 DRAW!' : null
++
++  return (
++    <div className="mx-auto max-w-2xl px-5 pb-24 pt-8">
++      <GameHeader
++        title={gameMeta.title}
++        icon={gameMeta.icon}
++        right={
++          <span className="rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-400">
++            🔥 BO3
++          </span>
++        }
++      />
++
++      <div className="mb-6 flex items-center justify-center gap-6 text-center">
++        <div>
++          <p className="text-xs text-zinc-500">{playerNames.player1}</p>
++          <p className="font-display text-3xl font-black text-accent">{scores.p1}</p>
++        </div>
++        <span className="text-xs text-zinc-600">أول واحد يوصل {WINS_NEEDED}</span>
++        <div>
++          <p className="text-xs text-zinc-500">{playerNames.player2}</p>
++          <p className="font-display text-3xl font-black text-accent">{scores.p2}</p>
++        </div>
++      </div>
++
++      <div className="mb-6 flex h-24 items-center justify-center">
++        <AnimatePresence mode="wait">
++          <motion.p
++            key={phase === 'result' ? `result-${round}` : `${phase}-${centerLabel}`}
++            initial={{ opacity: 0, scale: 0.8 }}
++            animate={{ opacity: 1, scale: 1 }}
++            exit={{ opacity: 0 }}
++            className={`font-display text-4xl font-black ${phase === 'draw' ? 'text-accent' : 'text-white'}`}
++          >
++            {phase === 'result'
++              ? roundInfo?.tooEarly
++                ? 'سحبت بدري! 🥴'
++                : `${playerNames[roundInfo.winner]} 🏆 ${roundInfo.reactionMs}ms`
++              : centerLabel}
++          </motion.p>
++        </AnimatePresence>
++      </div>
++
++      <div className="grid grid-cols-2 gap-3">
++        <PlayerPanel
++          label={`${playerNames.player1} 🔫`}
++          onAction={() => handleDraw('p1')}
++          disabled={phase === 'result' || finished}
++          tone={phase === 'draw' ? 'go' : 'wait'}
++        />
++        <PlayerPanel
++          label={`🔫 ${playerNames.player2}`}
++          onAction={() => handleDraw('p2')}
++          disabled={phase === 'result' || finished}
++          tone={phase === 'draw' ? 'go' : 'wait'}
++        />
++      </div>
++
++      <p className="mt-6 text-center text-xs text-zinc-600">
++        ماتسحبش قبل DRAW! — سحبة واحدة، اللي أسرع يكسب الجولة.
++      </p>
++
++      {finished && sessionResult && (
++        <>
++          <GameResult
++            winnerName={winnerName}
++            scoreLine={`${playerNames.player1} ${scores.p1} — ${scores.p2} ${playerNames.player2}`}
++            xpEarned={XP_PER_WIN}
++            newAchievements={sessionResult.newAchievements}
++            onPlayAgain={handlePlayAgain}
++          />
++          {loserName && (
++            <motion.div
++              initial={{ opacity: 0, y: 8 }}
++              animate={{ opacity: 1, y: 0 }}
++              transition={{ delay: 0.3 }}
++              className="fixed inset-x-0 bottom-6 z-[60] mx-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border border-red-500/30 bg-card/95 px-4 py-3 text-center text-xs text-zinc-300 backdrop-blur-sm"
++            >
++              <span className="font-bold text-red-400">عقاب {loserName}: </span>
++              {forfeitLine}
++            </motion.div>
++          )}
++        </>
++      )}
++    </div>
++  )
++}
+diff --git a/src/games/index.js b/src/games/index.js
+index 93e4e36..c090050 100644
+--- a/src/games/index.js
++++ b/src/games/index.js
+@@ -62,6 +62,16 @@ export const gamesList = [
+     duration: '~1 دقيقة',
+     color: '#FACC15',
+   },
++  {
++    id: 'quick-draw',
++    title: 'Quick Draw',
++    tagline: 'مبارزة حاسمة — اللي يسحب الأول يكسب.',
++    icon: '🤠',
++    players: 2,
++    duration: '~30 ثانية',
++    color: '#FACC15',
++    intense: true,
++  },
+ ]
+ 
+ export const gamesById = Object.fromEntries(gamesList.map((g) => [g.id, g]))
+diff --git a/src/pages/GamePlay.jsx b/src/pages/GamePlay.jsx
+index 4d32e99..8564284 100644
+--- a/src/pages/GamePlay.jsx
++++ b/src/pages/GamePlay.jsx
+@@ -10,6 +10,7 @@ import TugOfWar from '../games/TugOfWar/TugOfWar.jsx'
+ import ChickenCatch from '../games/ChickenCatch/ChickenCatch.jsx'
+ import Catch from '../games/Catch/Catch.jsx'
+ import DontLaugh from '../games/DontLaugh/DontLaugh.jsx'
++import QuickDraw from '../games/QuickDraw/QuickDraw.jsx'
+ 
+ // Registry mapping gameId -> component. Add new games here once their
+ // metadata is registered in games/index.js.
+@@ -20,6 +21,7 @@ const gameComponents = {
+   'chicken-catch': ChickenCatch,
+   catch: Catch,
+   'dont-laugh': DontLaugh,
++  'quick-draw': QuickDraw,
+ }
+ 
+ export default function GamePlay() {
+diff --git a/src/utils/achievements.js b/src/utils/achievements.js
+index ed29b09..713f0e9 100644
+--- a/src/utils/achievements.js
++++ b/src/utils/achievements.js
+@@ -131,6 +131,16 @@ export const ACHIEVEMENTS = [
+     icon: '💀',
+     evaluate: ({ gameStats }) => Boolean(gameStats) && gameStats.totalGamesPlayed >= 20,
+   },
++  {
++    id: 'gunslinger',
++    title: 'Gunslinger',
++    description: 'اكسب مبارزة Quick Draw.',
++    icon: '🤠',
++    evaluate: ({ gameStats }) => {
++      const entry = gameStats?.byGame?.['quick-draw']
++      return Boolean(entry && (entry.wins.p1 + entry.wins.p2) >= 1)
++    },
++  },
+ ]
+ 
+ // Given current stats and unlocked lists, returns the list of achievement
+-- 
+2.43.0
+

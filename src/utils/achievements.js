@@ -151,6 +151,16 @@ export const ACHIEVEMENTS = [
       return Boolean(entry && (entry.wins.p1 + entry.wins.p2) >= 1)
     },
   },
+  {
+    id: 'snake_master',
+    title: 'Snake Master',
+    description: 'اكسب مبارزة الثعابين (Snake Duel) لأول مرة.',
+    icon: '🐍',
+    evaluate: ({ gameStats }) => {
+      const entry = gameStats?.byGame?.['snake-duel']
+      return Boolean(entry && (entry.wins.p1 + entry.wins.p2) >= 1)
+    },
+  },
 ]
 
 // Given current stats and unlocked lists, returns the list of achievement
