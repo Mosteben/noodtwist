@@ -131,6 +131,16 @@ export const ACHIEVEMENTS = [
     icon: '💀',
     evaluate: ({ gameStats }) => Boolean(gameStats) && gameStats.totalGamesPlayed >= 20,
   },
+  {
+    id: 'gunslinger',
+    title: 'Gunslinger',
+    description: 'اكسب مبارزة Quick Draw.',
+    icon: '🤠',
+    evaluate: ({ gameStats }) => {
+      const entry = gameStats?.byGame?.['quick-draw']
+      return Boolean(entry && (entry.wins.p1 + entry.wins.p2) >= 1)
+    },
+  },
 ]
 
 // Given current stats and unlocked lists, returns the list of achievement
