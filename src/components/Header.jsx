@@ -1,10 +1,17 @@
 import { Link, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { HiOutlineCollection, HiOutlineCog, HiOutlineInformationCircle, HiOutlineHome } from 'react-icons/hi'
+import {
+  HiOutlineCollection,
+  HiOutlineCog,
+  HiOutlineInformationCircle,
+  HiOutlineHome,
+  HiOutlineChartBar,
+} from 'react-icons/hi'
 
 const links = [
   { to: '/', label: 'الرئيسية', icon: HiOutlineHome },
   { to: '/collection', label: 'المجموعة', icon: HiOutlineCollection },
+  { to: '/stats', label: 'إحصائياتي', icon: HiOutlineChartBar },
   { to: '/settings', label: 'الإعدادات', icon: HiOutlineCog },
   { to: '/credits', label: 'عن اللعبة', icon: HiOutlineInformationCircle },
 ]
@@ -22,12 +29,12 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-1">
+        <nav className="flex items-center gap-1 overflow-x-auto scrollbar-none">
           {links.map((link) => {
             const isActive = location.pathname === link.to
             const Icon = link.icon
             return (
-              <Link key={link.to} to={link.to} className="relative px-3 py-2 group">
+              <Link key={link.to} to={link.to} className="relative shrink-0 px-3 py-2 group">
                 <span
                   className={`flex items-center gap-1.5 text-sm font-medium transition-colors ${
                     isActive ? 'text-accent' : 'text-zinc-400 group-hover:text-white'

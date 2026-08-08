@@ -67,7 +67,7 @@ export const microbusScenes = [
     choices: [
       {
         text: "🚪 أنزل",
-        next: "ending_old_nasria",
+        next: "ending_microbus_walk_alone",
       },
       {
         text: "🚐 كمل",
@@ -84,7 +84,7 @@ export const microbusScenes = [
     choices: [
       {
         text: "🎤 أغني",
-        next: "ending_song",
+        next: "ending_microbus_join_song",
       },
       {
         text: "🙄 أسكت",
@@ -101,7 +101,7 @@ export const microbusScenes = [
     choices: [
       {
         text: "😨 أصدقه",
-        next: "ending_am_sayed",
+        next: "ending_microbus_prophet_passenger",
       },
       {
         text: "😂 أضحك",
@@ -118,7 +118,7 @@ export const microbusScenes = [
     choices: [
       {
         text: "🪙 أحتفظ بيها",
-        next: "ending_coin",
+        next: "ending_microbus_currency",
       },
       {
         text: "↩️ أرجعها",
@@ -152,7 +152,7 @@ export const microbusScenes = [
     choices: [
       {
         text: "😂 أقول مفيش لجنة كده",
-        next: "ending_committee",
+        next: "ending_microbus_committee",
       },
       {
         text: "😶 أسكت",
@@ -169,7 +169,7 @@ export const microbusScenes = [
     choices: [
       {
         text: "😅 أقول نسيته",
-        next: "ending_passport",
+        next: "ending_microbus_passport",
       },
       {
         text: "🏃 أجري",
@@ -186,11 +186,11 @@ export const microbusScenes = [
     choices: [
       {
         text: "🌾 أنزل",
-        next: "ending_future",
+        next: "ending_microbus_future",
       },
       {
         text: "🚐 أفضل قاعد",
-        next: "ending_loop",
+        next: "ending_microbus_loop",
       },
     ],
   },

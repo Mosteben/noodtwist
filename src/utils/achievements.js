@@ -61,6 +61,76 @@ export const ACHIEVEMENTS = [
     icon: '🎖️',
     evaluate: ({ stats }) => stats.runsFinished >= 15,
   },
+
+  // ---------- Nood Games achievements ----------
+  {
+    id: 'first_game',
+    title: 'أول لعبة',
+    description: 'العب أول لعبة من ألعاب NoodTwist.',
+    icon: '🎮',
+    evaluate: ({ gameStats }) => Boolean(gameStats) && gameStats.totalGamesPlayed >= 1,
+  },
+  {
+    id: 'fast_hands',
+    title: 'Fast Hands',
+    description: 'اكسب Reflex Battle بأقل من 200ms.',
+    icon: '⚡',
+    evaluate: ({ gameStats }) => {
+      const entry = gameStats?.byGame?.['reflex-battle']
+      return Boolean(entry?.bestReactionMs !== null && entry?.bestReactionMs !== undefined && entry.bestReactionMs < 200)
+    },
+  },
+  {
+    id: 'untouchable',
+    title: 'Untouchable',
+    description: 'اكسب Don\'t Touch بدون False Start.',
+    icon: '🔥',
+    evaluate: ({ gameStats }) => Boolean(gameStats?.byGame?.['dont-touch']?.noFalseStartWin),
+  },
+  {
+    id: 'rope_king',
+    title: 'Rope King',
+    description: 'اكسب Tug of War.',
+    icon: '🪢',
+    evaluate: ({ gameStats }) => {
+      const entry = gameStats?.byGame?.['tug-of-war']
+      return Boolean(entry && (entry.wins.p1 + entry.wins.p2) >= 1)
+    },
+  },
+  {
+    id: 'chicken_hunter',
+    title: 'Chicken Hunter',
+    description: 'اكسب 10 جولات من Catch The Chicken.',
+    icon: '🐔',
+    evaluate: ({ gameStats }) => {
+      const entry = gameStats?.byGame?.['chicken-catch']
+      return Boolean(entry && (entry.roundsWon.p1 + entry.roundsWon.p2) >= 10)
+    },
+  },
+  {
+    id: 'stone_face',
+    title: 'Stone Face',
+    description: 'اكسب Don\'t Laugh.',
+    icon: '😂',
+    evaluate: ({ gameStats }) => {
+      const entry = gameStats?.byGame?.['dont-laugh']
+      return Boolean(entry && (entry.wins.p1 + entry.wins.p2) >= 1)
+    },
+  },
+  {
+    id: 'movie_director',
+    title: 'Movie Director',
+    description: 'اكتشفت 10 نهايات في Plot Twist.',
+    icon: '🎬',
+    evaluate: ({ endingsUnlocked }) => endingsUnlocked.length >= 10,
+  },
+  {
+    id: 'addicted',
+    title: 'Addicted',
+    description: 'العب 20 مباراة من ألعاب NoodTwist.',
+    icon: '💀',
+    evaluate: ({ gameStats }) => Boolean(gameStats) && gameStats.totalGamesPlayed >= 20,
+  },
 ]
 
 // Given current stats and unlocked lists, returns the list of achievement
@@ -71,6 +141,7 @@ export function evaluateAchievements({
   achievementsUnlocked,
   totalEndings,
   secretEndingIds,
+  gameStats, // optional: only passed when evaluating after a Nood Game session
 }) {
   const newly = []
   for (const ach of ACHIEVEMENTS) {
@@ -80,6 +151,7 @@ export function evaluateAchievements({
       endingsUnlocked,
       totalEndings,
       secretEndingIds,
+      gameStats,
     })
     if (unlocked) newly.push(ach.id)
   }

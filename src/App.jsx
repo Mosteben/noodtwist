@@ -3,7 +3,10 @@ import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import Background from './components/Background.jsx'
 import Home from './pages/Home.jsx'
+import PlotTwist from './pages/PlotTwist.jsx'
 import Game from './pages/Game.jsx'
+import GamePlay from './pages/GamePlay.jsx'
+import Stats from './pages/Stats.jsx'
 import Collection from './pages/Collection.jsx'
 import Settings from './pages/Settings.jsx'
 import Credits from './pages/Credits.jsx'
@@ -17,7 +20,10 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/plot-twist" element={<PlotTwist />} />
           <Route path="/game/:arcId" element={<Game />} />
+          <Route path="/games/:gameId" element={<GamePlay />} />
+          <Route path="/stats" element={<Stats />} />
           <Route path="/collection" element={<Collection />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/credits" element={<Credits />} />

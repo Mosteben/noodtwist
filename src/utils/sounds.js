@@ -56,6 +56,17 @@ export const sounds = {
     ),
   tick: () => enabled && playTone({ freq: 880, duration: 0.03, type: 'square', volume: 0.02 }),
   timeout: () => enabled && playTone({ freq: 200, duration: 0.4, type: 'sawtooth', volume: 0.05, slideTo: 80 }),
+
+  // --- Nood Games additions ---
+  go: () => enabled && playTone({ freq: 660, duration: 0.12, type: 'square', volume: 0.08, slideTo: 990 }),
+  win: () =>
+    enabled &&
+    [0, 100, 200].forEach((delay, i) =>
+      setTimeout(() => playTone({ freq: 523 + i * 130, duration: 0.2, type: 'triangle', volume: 0.07 }), delay)
+    ),
+  lose: () => enabled && playTone({ freq: 260, duration: 0.3, type: 'sawtooth', volume: 0.05, slideTo: 120 }),
+  falseStart: () => enabled && playTone({ freq: 150, duration: 0.25, type: 'sawtooth', volume: 0.06 }),
+  combo: () => enabled && playTone({ freq: 740, duration: 0.09, type: 'triangle', volume: 0.06, slideTo: 920 }),
 }
 
 export default sounds

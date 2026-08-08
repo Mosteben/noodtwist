@@ -1,29 +1,21 @@
-import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { HiOutlineSparkles, HiOutlineCalendar, HiArrowLeft } from 'react-icons/hi'
-import { arcList, totalEndingsCount } from '../data/index.js'
-import { getRandomArcId } from '../utils/gameEngine.js'
-import { seededPick, todayKey } from '../utils/random.js'
-import { useStorage } from '../hooks/useStorage.js'
+import { HiArrowLeft } from 'react-icons/hi'
+import { gamesList } from '../games/index.js'
+import { arcList } from '../data/index.js'
+import GameCard from '../components/games/GameCard.jsx'
 import sounds from '../utils/sounds.js'
-import ProgressBar from '../components/ProgressBar.jsx'
 
 export default function Home() {
   const navigate = useNavigate()
-  const { endingsUnlocked } = useStorage()
 
-  const dailyArc = useMemo(() => seededPick(arcList, todayKey()), [])
-
-  const goPlay = (arcId) => {
-    sounds.click()
-    navigate(`/game/${arcId}`)
+  const goToGame = (gameId) => {
+    navigate(`/games/${gameId}`)
   }
 
-  const goRandom = () => {
+  const goToPlotTwist = () => {
     sounds.click()
-    const arcId = getRandomArcId()
-    navigate(`/game/${arcId}`)
+    navigate('/plot-twist')
   }
 
   return (
@@ -33,75 +25,54 @@ export default function Home() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="mb-16 text-center"
+        className="mb-14 text-center"
       >
-        <span className="mb-4 inline-block rounded-full border border-accent/30 bg-accent/5 px-4 py-1 text-xs font-medium text-accent">
-          كل قصة بتبدأ عادي جدًا
-        </span>
         <h1 className="font-display text-4xl font-black leading-tight text-white sm:text-6xl">
           NO<span className="text-accent">o</span>D Twist
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-balance text-base text-zinc-400 sm:text-lg">
-          كل اختيار بيوّرط أكتر. عالم مصري عادي جدًا... لحد ما حاجة غريبة تحصل، وكل الناس حواليك بتتعامل معاها وكأنها طبيعية.
+          زهقان؟ العب حاجة. قصص غريبة، أو ألعاب سريعة لشخصين — اختار وابدأ في ثواني.
         </p>
-
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <button
-            onClick={goRandom}
-            onMouseEnter={() => sounds.hover()}
-            className="group flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 font-bold text-bg shadow-glow transition-transform hover:scale-105"
-          >
-            <HiOutlineSparkles className="text-lg" />
-            ابدأ قصة عشوائية
-            <HiArrowLeft className="text-lg transition-transform group-hover:-translate-x-1" />
-          </button>
-          {dailyArc && (
-            <button
-              onClick={() => goPlay(dailyArc.id)}
-              onMouseEnter={() => sounds.hover()}
-              className="flex items-center gap-2 rounded-full border border-white/15 px-6 py-3.5 font-medium text-zinc-200 transition-colors hover:border-accent/50 hover:text-accent"
-            >
-              <HiOutlineCalendar className="text-lg" />
-              قصة اليوم: {dailyArc.title}
-            </button>
-          )}
-        </div>
       </motion.div>
 
-      {/* Progress teaser */}
-      <motion.div
+      {/* Plot Twist featured card */}
+      <motion.button
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        whileHover={{ y: -4 }}
+        onClick={goToPlotTwist}
+        onMouseEnter={() => sounds.hover()}
+        className="card-glow group mb-14 flex w-full flex-col items-center gap-4 rounded-3xl border border-accent/30 bg-gradient-to-br from-card to-card2 p-8 text-center transition-colors hover:border-accent/60 sm:flex-row sm:text-right"
+      >
+        <span className="text-6xl">🎬</span>
+        <div className="flex-1">
+          <span className="mb-1 inline-block rounded-full border border-accent/30 bg-accent/5 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent">
+            Plot Twist
+          </span>
+          <h2 className="font-display text-2xl font-bold text-white">قصص تفاعلية مصرية</h2>
+          <p className="text-sm text-zinc-500">
+            كل اختيار بيوّرط أكتر — {arcList.length} عوالم قصصية ونهايات ماتتوقعش تجيلك.
+          </p>
+        </div>
+        <span className="flex shrink-0 items-center gap-1 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-bg opacity-90 transition-opacity group-hover:opacity-100">
+          العب <HiArrowLeft />
+        </span>
+      </motion.button>
+
+      {/* Nood Games grid */}
+      <motion.h2
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.2 }}
-        className="mx-auto mb-14 max-w-md rounded-xl border border-white/10 bg-card/60 p-4"
+        transition={{ delay: 0.15 }}
+        className="mb-5 font-display text-lg font-bold text-white"
       >
-        <ProgressBar
-          value={endingsUnlocked.length}
-          max={totalEndingsCount}
-          label={`فتحت ${endingsUnlocked.length} من ${totalEndingsCount} نهاية`}
-        />
-      </motion.div>
+        🎲 Nood Games — ألعاب سريعة لشخصين
+      </motion.h2>
 
-      {/* Arc grid */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {arcList.map((arc, i) => (
-          <motion.button
-            key={arc.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 + i * 0.08 }}
-            whileHover={{ y: -6 }}
-            onClick={() => goPlay(arc.id)}
-            onMouseEnter={() => sounds.hover()}
-            className="card-glow group flex flex-col items-start rounded-2xl border border-white/10 bg-card p-6 text-right transition-colors hover:border-accent/50"
-          >
-            <span className="mb-4 text-4xl">{arc.icon}</span>
-            <h3 className="mb-1 font-display text-lg font-bold text-white">{arc.title}</h3>
-            <p className="text-sm text-zinc-500">{arc.subtitle}</p>
-            <span className="mt-4 flex items-center gap-1 text-xs font-medium text-accent opacity-0 transition-opacity group-hover:opacity-100">
-              ابدأ <HiArrowLeft />
-            </span>
-          </motion.button>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {gamesList.map((game, i) => (
+          <GameCard key={game.id} game={game} index={i} onPlay={goToGame} />
         ))}
       </div>
     </div>

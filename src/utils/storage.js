@@ -8,6 +8,10 @@ const KEYS = {
   FAVORITES: 'noodtwist_favorites',
   SETTINGS: 'noodtwist_settings',
   DAILY: 'noodtwist_daily',
+  // --- Nood Games additions ---
+  PLAYER_NAMES: 'noodtwist_player_names',
+  GAME_STATS: 'noodtwist_game_stats',
+  FAVORITE_GAMES: 'noodtwist_favorite_games',
 }
 
 function safeGet(key, fallback) {
@@ -43,6 +47,29 @@ export const defaultSettings = {
   soundEnabled: true,
   musicEnabled: true,
   reducedMotion: false,
+}
+
+export const defaultPlayerNames = {
+  player1: 'Player 1',
+  player2: 'Player 2',
+}
+
+// Per-game aggregate stats, keyed by gameId (e.g. "dont-touch").
+// Shape per game: { played, wins: { p1, p2 }, bestReactionMs, roundsWon, xp }
+export const defaultGameStatsEntry = {
+  played: 0,
+  wins: { p1: 0, p2: 0 },
+  bestReactionMs: null,
+  roundsWon: { p1: 0, p2: 0 },
+  xp: 0,
+}
+
+// Overall (cross-game) stats used by the Statistics page.
+export const defaultGameStats = {
+  totalGamesPlayed: 0,
+  totalPlayTimeMs: 0,
+  lastPlayedGameId: null,
+  byGame: {},
 }
 
 export const storage = {
@@ -87,6 +114,53 @@ export const storage = {
 
   getDailyRecord: () => safeGet(KEYS.DAILY, null),
   setDailyRecord: (record) => safeSet(KEYS.DAILY, record),
+
+  // --- Nood Games additions ---
+
+  getPlayerNames: () => ({ ...defaultPlayerNames, ...safeGet(KEYS.PLAYER_NAMES, {}) }),
+  setPlayerNames: (names) => {
+    const next = { ...defaultPlayerNames, ...names }
+    safeSet(KEYS.PLAYER_NAMES, next)
+    return next
+  },
+
+  getGameStats: () => {
+    const raw = safeGet(KEYS.GAME_STATS, {})
+    return { ...defaultGameStats, ...raw, byGame: { ...(raw.byGame || {}) } }
+  },
+  // Updates overall + per-game stats for a single game in one write.
+  // patch: (perGameEntry) => nextPerGameEntry
+  updateGameStats: (gameId, patch) => {
+    const current = storage.getGameStats()
+    const currentEntry = { ...defaultGameStatsEntry, ...(current.byGame[gameId] || {}) }
+    const nextEntry = patch(currentEntry)
+    const next = {
+      ...current,
+      byGame: { ...current.byGame, [gameId]: nextEntry },
+    }
+    safeSet(KEYS.GAME_STATS, next)
+    return next
+  },
+  recordGameSession: (gameId, { durationMs = 0 } = {}) => {
+    const current = storage.getGameStats()
+    const next = {
+      ...current,
+      totalGamesPlayed: current.totalGamesPlayed + 1,
+      totalPlayTimeMs: current.totalPlayTimeMs + durationMs,
+      lastPlayedGameId: gameId,
+    }
+    safeSet(KEYS.GAME_STATS, next)
+    return next
+  },
+
+  getFavoriteGames: () => safeGet(KEYS.FAVORITE_GAMES, []),
+  toggleFavoriteGame: (gameId) => {
+    const favs = new Set(safeGet(KEYS.FAVORITE_GAMES, []))
+    if (favs.has(gameId)) favs.delete(gameId)
+    else favs.add(gameId)
+    safeSet(KEYS.FAVORITE_GAMES, Array.from(favs))
+    return Array.from(favs)
+  },
 
   resetAll: () => {
     Object.values(KEYS).forEach((k) => window.localStorage.removeItem(k))
