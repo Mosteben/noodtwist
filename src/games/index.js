@@ -72,6 +72,16 @@ export const gamesList = [
     color: '#FACC15',
     intense: true,
   },
+  {
+    id: 'sudden-death',
+    title: 'Sudden Death',
+    tagline: 'حياة واحدة. غلطة واحدة وخلاص.',
+    icon: '💥',
+    players: 2,
+    duration: '~20 ثانية',
+    color: '#FACC15',
+    intense: true,
+  },
 ]
 
 export const gamesById = Object.fromEntries(gamesList.map((g) => [g.id, g]))
