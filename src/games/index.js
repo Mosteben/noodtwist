@@ -92,6 +92,15 @@ export const gamesList = [
     color: '#4ADE80',
     intense: true,
   },
+  {
+    id: 'sudoku',
+    title: 'Sudoku',
+    tagline: 'لعبة فردي — هدّي أعصابك وحل اللغز.',
+    icon: '🧩',
+    players: 1,
+    duration: '~10-20 دقيقة',
+    color: '#A78BFA',
+  },
 ]
 
 export const gamesById = Object.fromEntries(gamesList.map((g) => [g.id, g]))

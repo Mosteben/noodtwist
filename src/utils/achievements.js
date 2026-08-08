@@ -161,6 +161,24 @@ export const ACHIEVEMENTS = [
       return Boolean(entry && (entry.wins.p1 + entry.wins.p2) >= 1)
     },
   },
+  {
+    id: 'sudoku_solver',
+    title: 'Sudoku Solver',
+    description: 'خلّص أول لغز سودوكو.',
+    icon: '🧩',
+    evaluate: ({ gameStats }) => {
+      const byDiff = gameStats?.byGame?.['sudoku']?.byDifficulty
+      if (!byDiff) return false
+      return Object.values(byDiff).some((d) => d.completed >= 1)
+    },
+  },
+  {
+    id: 'sudoku_grandmaster',
+    title: 'Sudoku Grandmaster',
+    description: 'خلّص لغز سودوكو صعب.',
+    icon: '🎓',
+    evaluate: ({ gameStats }) => Boolean(gameStats?.byGame?.['sudoku']?.byDifficulty?.hard?.completed >= 1),
+  },
 ]
 
 // Given current stats and unlocked lists, returns the list of achievement
