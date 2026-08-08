@@ -141,6 +141,16 @@ export const ACHIEVEMENTS = [
       return Boolean(entry && (entry.wins.p1 + entry.wins.p2) >= 1)
     },
   },
+  {
+    id: 'nerves_of_steel',
+    title: 'Nerves of Steel',
+    description: 'اكسب Sudden Death من غير ما تدوس على ومضة كاذبة.',
+    icon: '🧊',
+    evaluate: ({ gameStats }) => {
+      const entry = gameStats?.byGame?.['sudden-death']
+      return Boolean(entry && (entry.wins.p1 + entry.wins.p2) >= 1)
+    },
+  },
 ]
 
 // Given current stats and unlocked lists, returns the list of achievement
