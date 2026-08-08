@@ -62,6 +62,16 @@ export const gamesList = [
     duration: '~1 دقيقة',
     color: '#FACC15',
   },
+  {
+    id: 'quick-draw',
+    title: 'Quick Draw',
+    tagline: 'مبارزة حاسمة — اللي يسحب الأول يكسب.',
+    icon: '🤠',
+    players: 2,
+    duration: '~30 ثانية',
+    color: '#FACC15',
+    intense: true,
+  },
 ]
 
 export const gamesById = Object.fromEntries(gamesList.map((g) => [g.id, g]))
