@@ -13,6 +13,7 @@ import DontLaugh from '../games/DontLaugh/DontLaugh.jsx'
 import QuickDraw from '../games/QuickDraw/QuickDraw.jsx'
 import SuddenDeath from '../games/SuddenDeath/SuddenDeath.jsx'
 import SnakeDuel from '../games/SnakeDuel/SnakeDuel.jsx'
+import Sudoku from '../games/Sudoku/Sudoku.jsx'
 
 // Registry mapping gameId -> component. Add new games here once their
 // metadata is registered in games/index.js.
@@ -26,6 +27,7 @@ const gameComponents = {
   'quick-draw': QuickDraw,
   'sudden-death': SuddenDeath,
   'snake-duel': SnakeDuel,
+  sudoku: Sudoku,
 }
 
 export default function GamePlay() {
@@ -46,6 +48,16 @@ export default function GamePlay() {
   useEffect(() => {
     setStarted(false)
   }, [gameId])
+
+  // Single-player games (players === 1) skip the 2-player name-entry
+  // screen entirely and jump straight into the game.
+  useEffect(() => {
+    if (game?.players === 1) {
+      setActiveNames(playerNames)
+      setStarted(true)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game, gameId])
 
   if (!game || !GameComponent) {
     return (
