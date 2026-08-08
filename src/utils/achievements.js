@@ -179,6 +179,20 @@ export const ACHIEVEMENTS = [
     icon: '🎓',
     evaluate: ({ gameStats }) => Boolean(gameStats?.byGame?.['sudoku']?.byDifficulty?.hard?.completed >= 1),
   },
+  {
+    id: 'dash_finisher',
+    title: 'Dash Finisher',
+    description: 'اوصل لآخر مرحلة Pixel Dash.',
+    icon: '🏃',
+    evaluate: ({ gameStats }) => Boolean(gameStats?.byGame?.['pixel-dash']?.completed >= 1),
+  },
+  {
+    id: 'coin_perfectionist',
+    title: 'Coin Perfectionist',
+    description: 'خلّص Pixel Dash وجمعت كل العملات.',
+    icon: '🪙',
+    evaluate: ({ gameStats }) => Boolean(gameStats?.byGame?.['pixel-dash']?.allCoinsRuns >= 1),
+  },
 ]
 
 // Given current stats and unlocked lists, returns the list of achievement

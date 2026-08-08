@@ -101,6 +101,15 @@ export const gamesList = [
     duration: '~10-20 دقيقة',
     color: '#A78BFA',
   },
+  {
+    id: 'pixel-dash',
+    title: 'Pixel Dash',
+    tagline: 'لعبة فردي — منصات، عملات، وأعداء تنط فوقهم.',
+    icon: '🏃',
+    players: 1,
+    duration: '~3-5 دقايق',
+    color: '#38BDF8',
+  },
 ]
 
 export const gamesById = Object.fromEntries(gamesList.map((g) => [g.id, g]))
